@@ -1,48 +1,30 @@
-export type EmployeeId = string
-export type SiteId = string
-export type ShiftId = string
+export type ContractType = "vakituinen_kokoaika" | "vakituinen_osa-aika" | "vaihteleva";
+export type ShiftStatus = "vahvistettu" | "avoin" | "odottaa_suostumusta" | "kasittelyyn";
 
-/** Cleaning employee */
-export interface Employee {
-  id: EmployeeId
-  name: string
-  /** Sites the employee has been familiarized with */
-  familiarSiteIds: SiteId[]
-  isSick: boolean
-}
+export type Employee = {
+  id: string;
+  name: string;
+  contract: ContractType;
+  agreedWeeklyHours: number;   // 0 for variable-hours contracts
+  area: string;
+  skills: string[];
+  unavailableDates: string[];  // used for variable-hours contracts
+};
 
-/** Cleaning site */
-export interface Site {
-  id: SiteId
-  name: string
-  address: string
-}
+export type Site = { id: string; name: string; area: string; requiredSkill: string };
 
-/** A single work shift */
-export interface Shift {
-  id: ShiftId
-  siteId: SiteId
-  /** ISO time string, e.g. "2026-12-08T06:00" used to mark start and end times */
-  start: string
-  end: string
-  /** employeeId is null = shift has no assigned employee */
-  employeeId: EmployeeId | null
-}
+export type Shift = {
+  id: string;
+  siteId: string;
+  date: string;
+  start: string;
+  end: string;
+  employeeId: string | null;           // current assignee
+  originalEmployeeId: string | null;   // original assignee, when the shift is open
+  pendingEmployeeId: string | null;    // who is being asked
+  declinedEmployeeIds: string[];       // who has declined
+  status: ShiftStatus;
+};
 
-/** Reason why an employee can't substitute */
-export type RejectionReason =
-  | 'sick'
-  | 'overlapping-shift'
-  | 'not-familiar-with-site'
-
-/** Substitute search result for one employee */
-export interface CandidateResult {
-  employee: Employee
-  suitable: boolean
-  reasons: RejectionReason[]
-}
-
-/** Result of assigning a substitute */
-export type AssignResult =
-  | { ok: true; shifts: Shift[] }
-  | { ok: false; error: 'shift-not-found' | 'shift-already-filled' | 'employee-not-available' }
+export type Absence = { employeeId: string; from: string; to: string };
+export type LogEntry = { time: string; text: string };
