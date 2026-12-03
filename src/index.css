@@ -1,73 +1,73 @@
-:root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
-
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
-
-  font: 16px/1.5 var(--sans);
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  -webkit-font-smoothing: antialiased;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-}
-
+/* Base */
+* { box-sizing: border-box; }
 body {
   margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #f4f5f7;
+  color: #1d1f23;
+  line-height: 1.4;
 }
+h1, h2, h3 { margin: 0 0 0.5rem; }
+h2 { font-size: 1.15rem; }
+h3 { font-size: 1rem; margin-top: 0.75rem; }
 
-#root {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 24px 16px;
-  min-height: 100svh;
-  box-sizing: border-box;
+/* Layout: one column on phones, two on wider screens */
+.topbar {
+  display: flex; flex-wrap: wrap; gap: 0.75rem;
+  justify-content: space-between; align-items: center;
+  padding: 1rem; background: #fff; border-bottom: 1px solid #dde0e5;
 }
+.demo-note { margin: 0; font-size: 0.9rem; color: #8a4b00; }
+.layout { display: grid; gap: 1rem; padding: 1rem; }
+.column { display: grid; gap: 1rem; align-content: start; min-width: 0; }
+@media (min-width: 800px) {
+  .layout { grid-template-columns: 1fr 1fr; }
+}
+.panel { background: #fff; border: 1px solid #dde0e5; border-radius: 8px; padding: 1rem; }
 
-h1,
-h2 {
-  font-weight: 600;
-  color: var(--text-h);
+/* Controls */
+button {
+  font: inherit; padding: 0.5rem 0.9rem; border-radius: 6px;
+  border: 1px solid #1f5fbf; background: #1f5fbf; color: #fff; cursor: pointer;
 }
+button.secondary { background: #fff; color: #1f5fbf; }
+button:focus-visible, select:focus-visible, input:focus-visible {
+  outline: 3px solid #ffb400; outline-offset: 2px; /* visible keyboard focus */
+}
+.absence-form { display: grid; gap: 0.6rem; }
+.absence-form label { display: grid; gap: 0.2rem; font-weight: 600; }
+select, input { font: inherit; padding: 0.4rem; }
+.error { color: #b00020; margin: 0; font-weight: 600; }
 
-h1 {
-  font-size: 28px;
-  margin: 0 0 24px;
+/* Shifts */
+.shift-list, .candidates, .rejected, .log { list-style: none; padding: 0; margin: 0; }
+.shift {
+  display: grid; gap: 0.5rem; padding: 0.6rem 0;
+  border-top: 1px solid #eceef1;
 }
+.shift.selected { background: #eef4ff; }
+.shift-main { display: flex; flex-wrap: wrap; gap: 0.4rem 0.8rem; align-items: center; }
+.time { font-variant-numeric: tabular-nums; font-weight: 600; }
 
-h2 {
-  font-size: 20px;
-  margin: 0 0 12px;
-}
+/* Status badges: color AND text */
+.badge { padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 0.85rem; border: 1px solid; }
+.badge-vahvistettu { background: #e6f4ea; border-color: #2e7d32; color: #1b5e20; }
+.badge-avoin { background: #fdecea; border-color: #c62828; color: #8e1b1b; }
+.badge-odottaa_suostumusta { background: #fff4e0; border-color: #e08a00; color: #7a4a00; }
+.badge-kasittelyyn { background: #ede7f6; border-color: #5e35b1; color: #3f1f8a; }
 
-code {
-  font-family: var(--mono);
-  font-size: 14px;
-  padding: 2px 6px;
-  border-radius: 4px;
-  background: var(--code-bg);
-  color: var(--text-h);
+.consent-card {
+  display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;
+  padding: 0.6rem; border: 1px dashed #e08a00; border-radius: 6px; background: #fffaf0;
 }
+.consent-card p { margin: 0; flex-basis: 100%; }
+
+/* Substitutes */
+.candidates li {
+  display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: space-between;
+  align-items: center; padding: 0.6rem 0; border-top: 1px solid #eceef1;
+}
+.candidates li > div { display: grid; gap: 0.1rem; }
+.no-candidates { font-weight: 700; color: #b00020; }
+.rejected li, .log li { padding: 0.3rem 0; border-top: 1px solid #eceef1; }
+.log time { color: #5f6670; margin-right: 0.4rem; font-variant-numeric: tabular-nums; }

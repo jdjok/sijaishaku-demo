@@ -1,24 +1,43 @@
-import { useEffect, useReducer } from "react";
+import { useEffect, useReducer, useState } from "react";
 import { loadState, reducer, saveState } from "./state/store";
+import { AbsenceForm } from "./components/AbsenceForm";
+import { ShiftList } from "./components/ShiftList";
+import { SubstitutePanel } from "./components/SubstitutePanel";
+import { EventLog } from "./components/EventLog";
 
 export default function App() {
   const [state, dispatch] = useReducer(reducer, undefined, loadState);
+  // UI-only state: which shift's substitutes are shown. Not saved.
+  const [selectedShiftId, setSelectedShiftId] = useState<string | null>(null);
 
-  // Save after every change, so a page reload keeps the state
   useEffect(() => saveState(state), [state]);
 
+  function handleReset() {
+    dispatch({ type: "RESET" });
+    setSelectedShiftId(null);
+  }
+
   return (
-    <main>
-      <h1>Sijaishaku</h1>
-      <button onClick={() => dispatch({ type: "RESET" })}>Palauta demotiedot</button>
-      <button onClick={() => dispatch({ type: "RECORD_ABSENCE", employeeId: "e1", from: "2026-12-07", to: "2026-12-07" })}>
-        Testi: Aino poissa 7.12.
-      </button>
-      <ul>
-        {state.shifts.map(s => (
-          <li key={s.id}>{s.id} {s.date} {s.start}–{s.end} {s.employeeId ?? "-"} ({s.status})</li>
-        ))}
-      </ul>
-    </main>
+    <>
+      <header className="topbar">
+        <div>
+          <h1>Sijaishaku</h1>
+          <p className="demo-note">Demo: kuvitteellista dataa, ei oikeita henkilötietoja</p>
+        </div>
+        <button type="button" className="secondary" onClick={handleReset}>Palauta demotiedot</button>
+      </header>
+
+      <main className="layout">
+        <div className="column">
+          <AbsenceForm state={state} dispatch={dispatch} />
+          <ShiftList state={state} dispatch={dispatch}
+            selectedShiftId={selectedShiftId} onSelect={setSelectedShiftId} />
+        </div>
+        <div className="column">
+          {selectedShiftId && <SubstitutePanel state={state} dispatch={dispatch} shiftId={selectedShiftId} />}
+          <EventLog log={state.log} />
+        </div>
+      </main>
+    </>
   );
 }
